@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# sigmaos-ananicy — ananicy-cpp auto-nice daemon wrapper for SigmaOS.
+# Status, rules inspection, and service control.
+# Inspired by ananicy's own status output and systemd service mgmt.
+#
+# Commands:
+#   sigmaos-ananicy status    Daemon state + rules loaded + renice summary
+#   sigmaos-ananicy rules     List active nice/IOPRIO rules
+#   sigmaos-ananicy logs [-n N]  Journal logs
+#   sigmaos-ananicy start|stop|restart  Control ananicy-cpp.service
+#   -h, --help                Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 ananicy-cpp missing.
+
+set -u
+PROG="sigmaos-ananicy"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+SYSTEMCTL="${SIGMAOS_SYSTEMCTL:-systemctl}"
+JCTL="${SIGMAOS_JCTL:-journalctl}"
+ANANICY="${SIGMAOS_ANANICY:-ananicy-cpp}"
+RULES_DIR="${SIGMAOS_ANANICY_RULES:-/etc/ananicy.d}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  status          Daemon state + rule count + top reniced procs
+  rules           List rule files and contents summary
+  logs [-n N]     Journal logs (default -n 50)
+  start|stop|restart   Control ananicy-cpp.service
+  -h, --help      Show this help
+EOF
+}
+
+have_ananicy() {
+    command -v "$ANANICY" >/dev/null 2>&1 || {
+        echo "$PROG: ananicy-cpp not installed (AUR: ananicy-cpp-git)" >&2; return 2; }
+}
+
+cmd_status() {
+    have_ananicy || return 2
+    echo "Service: $($SYSTEMCTL is-active ananicy-cpp.service 2>/dev/null || echo inactive)"
+    echo "Enabled: $($SYSTEMCTL is-enabled ananicy-cpp.service 2>/dev/null || echo unknown)"
+    pgrep -f ananicy >/dev/null && echo "Process: running" || echo "Process: not running"
+    echo
+    echo "== Rules =="
+    ls "$RULES_DIR"/*.rules 2>/dev/null | wc -l | xargs -I{} echo "  {} rule files in $RULES_DIR"
+    echo
+    echo "== Top reniced processes =="
+    ps -eo pid,ni,comm --sort=ni 2>/dev/null | awk 'NR==1 || $2>0' | head -10
+}
+
+cmd_rules() {
+    have_ananicy || return 2
+    for f in "$RULES_DIR"/*.rules; do
+        [[ -f "$f" ]] || continue
+        echo "--- $(basename "$f")"
+        grep -cE '^\s*name=' "$f" 2>/dev/null | xargs -I{} echo "  {} name rules"
+        grep -vE '^\s*#|^\s*$' "$f" 2>/dev/null | head -8 | sed 's/^/  /'
+    done
+}
+
+cmd_logs() {
+    have_ananicy || return 2
+    local n="${1:--n 50}"
+    "$JCTL" -u ananicy-cpp.service $n --no-pager 2>/dev/null | tail -50
+}
+
+cmd_ctl() {
+    have_ananicy || return 2
+    local verb="$1"
+    "$SUDO" "$SYSTEMCTL" "$verb" ananicy-cpp.service && echo "ananicy-cpp $verb ok"
+}
+
+case "${1:-status}" in
+    status)   cmd_status ;;
+    rules)    cmd_rules ;;
+    logs)     shift; cmd_logs "$@" ;;
+    start|stop|restart) cmd_ctl "$1" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")       cmd_status ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
