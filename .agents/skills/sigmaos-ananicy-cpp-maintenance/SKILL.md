@@ -1,6 +1,6 @@
 ---
 name: sigmaos-ananicy-cpp-maintenance
-description: Maintain SigmaOS-ananicy-cpp (sigmaos): ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control.
+description: "Maintain SigmaOS-ananicy-cpp (sigmaos): ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control."
 ---
 
 # SigmaOS-ananicy-cpp Maintenance & Parity Skill
