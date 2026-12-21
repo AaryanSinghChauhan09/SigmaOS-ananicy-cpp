@@ -4,7 +4,7 @@ ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control.
 
 ## Overview
 
-`SigmaOS-ananicy-cpp` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-ananicy-cpp` — ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
