@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-ananicy"
+name = "SigmaOS-ananicy-cpp"
 kind = "system_tool"
 version = "0.1.0"
 format = "bash"
