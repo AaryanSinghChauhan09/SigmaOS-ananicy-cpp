@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control.
- ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control.
+ SigmaOS component: ananicy-cpp wrapper — auto-nice daemon status/rules/logs/control.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
