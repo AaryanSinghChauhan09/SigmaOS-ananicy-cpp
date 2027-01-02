@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [ananicy-cpp_Wiki](ananicy-cpp_Wiki.md) — SigmaOS-ananicy-cpp Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-ananicy-cpp — Development Plan
 
 ## Fleet
 
